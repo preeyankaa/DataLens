@@ -13,10 +13,10 @@ import {
   Undo2,
   Copy,
   FileSpreadsheet,
+  BookmarkPlus,
 } from "lucide-react";
+import { API_URL, errorMessage } from "../api";
 import "./CleaningSteps.css";
-
-const API_URL = "http://127.0.0.1:8000";
 
 /* ---------- column helpers ----------
    The backend now sends `inferred_type` (numeric, categorical, date, id,
@@ -260,6 +260,7 @@ function CleaningSection({ datasetId, profile, qualityReport }) {
 
   const [hasApplied, setHasApplied] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [savedRecipes, setSavedRecipes] = useState([]);
   const [notice, setNotice] = useState("");
   const [code, setCode] = useState("");
   const [codeLoading, setCodeLoading] = useState(false);
@@ -842,6 +843,65 @@ function CleaningSection({ datasetId, profile, qualityReport }) {
     }
   };
 
+  /* ----- recipes saved on the account ----- */
+
+  useEffect(() => {
+    let alive = true;
+
+    fetch(`${API_URL}/api/v1/recipes`)
+      .then((response) => (response.ok ? response.json() : { recipes: [] }))
+      .then((data) => alive && setSavedRecipes(data.recipes || []))
+      .catch(() => {});
+
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const handleSaveToAccount = async () => {
+    const name = window.prompt(
+      "Name this recipe, for example: Monthly sales file",
+      "My cleaning steps"
+    );
+
+    if (!name || !name.trim()) return;
+
+    setError("");
+
+    try {
+      const response = await fetch(`${API_URL}/api/v1/recipes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), operations: buildPayload() }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) throw new Error(errorMessage(data, "Could not save the recipe."));
+
+      setSavedRecipes((current) => [data, ...current.filter((item) => item.id !== data.id)]);
+      setNotice(`Recipe "${data.name}" is saved to your account.`);
+    } catch (err) {
+      setError(err.message || "Could not save the recipe.");
+    }
+  };
+
+  const handleDeleteSaved = async (recipe) => {
+    if (!window.confirm(`Delete the recipe "${recipe.name}"?`)) return;
+
+    try {
+      const response = await fetch(`${API_URL}/api/v1/recipes/${recipe.id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) throw new Error("Could not delete the recipe.");
+
+      setSavedRecipes((current) => current.filter((item) => item.id !== recipe.id));
+    } catch (err) {
+      setError(err.message || "Could not delete the recipe.");
+    }
+  };
+
   const handleExportExcel = async () => {
     setExporting(true);
     setError("");
@@ -1363,11 +1423,14 @@ function CleaningSection({ datasetId, profile, qualityReport }) {
             )}
 
             <div className="cstep-tools">
+              <button type="button" onClick={handleSaveToAccount}>
+                <BookmarkPlus size={14} /> Save to account
+              </button>
               <button type="button" onClick={handleSaveRecipe}>
-                <Save size={14} /> Save recipe
+                <Save size={14} /> Download file
               </button>
               <button type="button" onClick={() => recipeInputRef.current?.click()}>
-                <Upload size={14} /> Load recipe
+                <Upload size={14} /> Load from file
               </button>
               <button type="button" onClick={handleShowCode} disabled={codeLoading}>
                 <Code2 size={14} /> {codeLoading ? "Creating..." : "Python code"}
@@ -1389,6 +1452,36 @@ function CleaningSection({ datasetId, profile, qualityReport }) {
             <p className="cstep-recipe-note">
               A recipe saves your steps so you can run them on next month's file.
             </p>
+
+            <details className="cstep-saved">
+              <summary>My saved recipes ({savedRecipes.length})</summary>
+
+              {savedRecipes.length === 0 ? (
+                <p className="cstep-empty">
+                  Nothing saved yet. Choose your steps, then press Save to account.
+                </p>
+              ) : (
+                <ul>
+                  {savedRecipes.map((recipe) => (
+                    <li key={recipe.id}>
+                      <span title={recipe.name}>{recipe.name}</span>
+                      <div>
+                        <button type="button" onClick={() => applyRecipe(recipe.operations)}>
+                          Use
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${recipe.name}`}
+                          onClick={() => handleDeleteSaved(recipe)}
+                        >
+                          <X size={13} />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </details>
           </div>
         </div>
       </div>

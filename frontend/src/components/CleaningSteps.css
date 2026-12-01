@@ -297,3 +297,64 @@
   line-height: 1.6;
   white-space: pre;
 }
+
+/* ---------- recipes saved on the account ---------- */
+
+.cstep-saved {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #f8f8fd;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+
+.cstep-saved summary {
+  color: #55536a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cstep-saved ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cstep-saved li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid #ebeaf5;
+}
+
+.cstep-saved li span {
+  overflow: hidden;
+  color: #3d3b52;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cstep-saved li div {
+  display: flex;
+  flex-shrink: 0;
+  gap: 5px;
+}
+
+.cstep-saved li button {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+  color: #55536a;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.cstep-saved li button:hover {
+  border-color: #6366f1;
+  color: #6366f1;
+}
