@@ -9,9 +9,8 @@ import {
   RotateCcw,
   Calculator,
 } from "lucide-react";
+import { API_URL } from "../api";
 import "./AIQuestionsPage.css";
-
-const API_URL = "http://127.0.0.1:8000";
 
 const SUGGESTIONS = [
   "Give me a quick summary of this dataset",

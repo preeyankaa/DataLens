@@ -37,9 +37,9 @@ import {
   FileDown,
 } from "lucide-react";
 import InteractiveChartBuilder from "../components/InteractiveChartBuilder";
+import { API_URL } from "../api";
 import "./ChartsPage.css";
 
-const API_URL = "http://127.0.0.1:8000";
 const VERSION = "cleaned"; // backend falls back to the uploaded data if not cleaned yet
 
 const COLORS = [
@@ -984,16 +984,98 @@ export default function ChartsPage() {
     setRoleOverrides({});
   }, [datasetId]);
 
-  const handleCustomChartCreated = (chart) => {
+  // load the charts saved on this dataset
+  useEffect(() => {
+    if (!datasetId) return undefined;
+
+    let alive = true;
+
+    fetch(`${API_URL}/api/v1/datasets/${datasetId}/saved-charts`)
+      .then((response) => (response.ok ? response.json() : { charts: [] }))
+      .then((data) => {
+        if (alive) {
+          setCustomCharts(
+            (data.charts || []).map((item) => ({ ...item.chart, custom_id: item.id }))
+          );
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      alive = false;
+    };
+  }, [datasetId]);
+
+  /* Charts built in the explorer are saved on the account, so they are still
+     here next time. If saving fails the chart is still shown for this visit. */
+  const handleCustomChartCreated = async (chart) => {
     if (!chart) return;
-    setCustomCharts((prev) => [
-      ...prev,
-      { ...chart, custom_id: `${Date.now()}-${Math.random()}` },
-    ]);
+
+    const temporaryId = `${Date.now()}-${Math.random()}`;
+    setCustomCharts((prev) => [...prev, { ...chart, custom_id: temporaryId }]);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/v1/datasets/${datasetId}/saved-charts`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: chart.title || "My chart", chart }),
+        }
+      );
+
+      if (response.ok) {
+        const saved = await response.json();
+        setCustomCharts((prev) =>
+          prev.map((item) =>
+            item.custom_id === temporaryId ? { ...item, custom_id: saved.id } : item
+          )
+        );
+      }
+    } catch {
+      // keep the chart for this visit
+    }
   };
 
-  const removeCustomChart = (id) =>
+  const removeCustomChart = async (id) => {
     setCustomCharts((prev) => prev.filter((c) => c.custom_id !== id));
+
+    try {
+      await fetch(`${API_URL}/api/v1/datasets/${datasetId}/saved-charts/${id}`, {
+        method: "DELETE",
+      });
+    } catch {
+      // nothing to undo
+    }
+  };
+
+  /* Column meanings the user confirmed are saved on the dataset too. */
+  const saveRoles = async (roles) => {
+    try {
+      await fetch(`${API_URL}/api/v1/datasets/${datasetId}/settings`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role_overrides: roles }),
+      });
+    } catch {
+      // the choice still applies for this visit
+    }
+  };
+
+  const handleApplyRoles = async (draft) => {
+    await saveRoles(draft);
+    setRoleOverrides(draft);
+  };
+
+  const handleResetRoles = async () => {
+    const hadLocalChoices = Object.keys(roleOverrides).length > 0;
+
+    await saveRoles({});
+    setRoleOverrides({});
+
+    // nothing changes in state when there were no local choices, so ask directly
+    if (!hadLocalChoices) fetchDashboard(true);
+  };
 
   const summary = useMemo(() => dashboard?.summary || {}, [dashboard]);
 
@@ -1087,9 +1169,9 @@ export default function ChartsPage() {
           detected={dashboard.detected_roles}
           columns={dashboard.columns}
           ignored={dashboard.ignored_id_columns}
-          hasOverrides={Object.keys(roleOverrides).length > 0}
-          onApply={(draft) => setRoleOverrides(draft)}
-          onReset={() => setRoleOverrides({})}
+          hasOverrides={Object.keys(dashboard.role_overrides || {}).length > 0}
+          onApply={handleApplyRoles}
+          onReset={handleResetRoles}
         />
       )}
 
@@ -1270,7 +1352,7 @@ export default function ChartsPage() {
                 <div className="charts-section-heading">
                   <div>
                     <h2>My charts</h2>
-                    <p>Charts you created for this dataset.</p>
+                    <p>Charts you created for this dataset. They are saved to your account.</p>
                   </div>
                   <span className="charts-count-label">{customCharts.length} charts</span>
                 </div>
