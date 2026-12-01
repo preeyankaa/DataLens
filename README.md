@@ -1,5 +1,5 @@
 # DataLens 📊
-### AI-Powered Data Quality & Analytics Copilot
+### AI-Powered Data Quality & Analytics Copilot 
 
 DataLens is a web-based platform that helps users upload, explore, clean, analyze, and understand CSV datasets. It combines automated data profiling, interactive data cleaning, visual analytics, and AI-powered insights in one application, with user authentication and persistent dataset storage.
 
