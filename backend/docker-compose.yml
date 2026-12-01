@@ -1,0 +1,29 @@
+# PostgreSQL for local development.
+#   docker compose up -d db        start the database
+#   docker compose down            stop it (data is kept)
+#   docker compose down -v         stop it AND delete the data
+#
+# A second database, datalens_test, is created for the test suite.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: datalens-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: datalens
+      POSTGRES_PASSWORD: datalens
+      POSTGRES_DB: datalens
+    ports:
+      - "5432:5432"
+    volumes:
+      - datalens-db:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datalens -d datalens"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  datalens-db:
