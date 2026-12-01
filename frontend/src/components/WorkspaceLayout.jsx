@@ -1,16 +1,27 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Broom,
   Bot,
   ChartNoAxesCombined,
   Database,
+  FolderOpen,
+  LogOut,
 } from "lucide-react";
+import { useAuth } from "../auth/AuthContext";
 
 import "./Workspace.css";
 import "./WorkspaceExtras.css";
 
 function WorkspaceLayout({ dataset }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/", { replace: true });
+  };
+
   const navigation = [
     {
       name: "Overview",
@@ -32,6 +43,11 @@ function WorkspaceLayout({ dataset }) {
       name: "Charts",
       path: "/workspace/charts",
       icon: ChartNoAxesCombined,
+    },
+    {
+      name: "My datasets",
+      path: "/datasets",
+      icon: FolderOpen,
     },
   ];
 
@@ -70,6 +86,15 @@ function WorkspaceLayout({ dataset }) {
         </div>
 
         <div className="sidebar-footer">
+          {user && (
+            <div className="workspace-user">
+              <strong>{user.is_guest ? "Demo account" : user.name}</strong>
+              {user.is_guest && <small>Deleted after a day</small>}
+              <button type="button" onClick={handleLogout}>
+                <LogOut size={14} /> Log out
+              </button>
+            </div>
+          )}
           <p>AI Data Quality & Analytics Copilot</p>
           <span>DataLens v1.0</span>
         </div>

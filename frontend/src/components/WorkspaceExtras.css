@@ -27,3 +27,47 @@ a.workspace-brand:hover {
   padding-left: 18px;
   line-height: 1.6;
 }
+
+.workspace-user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(120, 116, 150, 0.2);
+  font-size: 13px;
+}
+
+.workspace-user small {
+  color: #a86b00;
+  font-size: 11px;
+}
+
+.workspace-user button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: 1px solid rgba(120, 116, 150, 0.35);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-user button:hover {
+  border-color: #6366f1;
+  color: #6366f1;
+}
+
+.app-loading {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  color: #8d8aa0;
+  font-size: 14px;
+}

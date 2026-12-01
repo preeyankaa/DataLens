@@ -1,13 +1,15 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   UploadCloud,
   FileSpreadsheet,
   ArrowRight,
   Sparkles,
 } from "lucide-react";
+import { API_URL, errorMessage } from "../api";
+import { useAuth } from "../auth/AuthContext";
 import "./UploadSection.css";
-
-const API_URL = "http://127.0.0.1:8000";
+import "../pages/AuthPages.css";
 const ALLOWED = [".csv", ".tsv", ".txt", ".xlsx", ".xlsm"];
 const MAX_SIZE = 10 * 1024 * 1024;
 
@@ -17,6 +19,7 @@ const friendlyError = (err) =>
     : err.message;
 
 function UploadSection({ onUploadSuccess }) {
+  const { user, loading: authLoading, guest } = useAuth();
   const fileInputRef = useRef(null);
 
   const [file, setFile] = useState(null);
@@ -69,7 +72,7 @@ function UploadSection({ onUploadSuccess }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "Upload failed. Please try again.");
+        throw new Error(errorMessage(data, "Upload failed. Please try again."));
       }
 
       onUploadSuccess({ ...data, filename: file.name });
@@ -92,7 +95,7 @@ function UploadSection({ onUploadSuccess }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "Could not load the sample data.");
+        throw new Error(errorMessage(data, "Could not load the sample data."));
       }
 
       onUploadSuccess(data);
@@ -103,6 +106,24 @@ function UploadSection({ onUploadSuccess }) {
     }
   };
 
+  const handleDemo = async () => {
+    setSampleLoading(true);
+    setError("");
+
+    const result = await guest();
+
+    if (!result.ok) {
+      setError(result.error);
+      setSampleLoading(false);
+      return;
+    }
+
+    setSampleLoading(false);
+    await handleSample();
+  };
+
+  const loggedOut = !authLoading && !user;
+
   return (
     <section className="upload-section" id="upload">
       <div className="section-heading">
@@ -111,6 +132,42 @@ function UploadSection({ onUploadSuccess }) {
         <p>Upload a CSV or Excel file and let DataLens check its quality.</p>
       </div>
 
+      {loggedOut && (
+        <div className="upload-box">
+          <div className="upload-gate">
+            <h3>Log in to upload your data</h3>
+            <p>
+              Your datasets, cleaning steps and reports are saved to your
+              account. Or try everything with sample data, no sign-up needed.
+            </p>
+            <div className="upload-gate-actions">
+              <Link to="/login" state={{ from: "/" }}>Log in</Link>
+              <Link to="/signup" className="alt">Create account</Link>
+            </div>
+          </div>
+
+          {error && <p className="upload-error">{error}</p>}
+
+          <div className="upload-sample">
+            <span>Just looking around?</span>
+            <button
+              type="button"
+              className="upload-sample-button"
+              onClick={handleDemo}
+              disabled={busy}
+            >
+              <Sparkles size={15} />
+              {sampleLoading ? "Setting up the demo..." : "Try the demo with sample data"}
+            </button>
+            <small>
+              Creates a temporary demo account, deleted after a day. Nothing to
+              sign up for.
+            </small>
+          </div>
+        </div>
+      )}
+
+      {!loggedOut && (
       <div
         className="upload-box"
         onDragOver={(e) => e.preventDefault()}
@@ -196,6 +253,7 @@ function UploadSection({ onUploadSuccess }) {
           </small>
         </div>
       </div>
+      )}
     </section>
   );
 }
