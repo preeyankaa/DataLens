@@ -1,22 +1,23 @@
 # DataLens 📊
 ### AI-Powered Data Quality & Analytics Copilot
 
-DataLens is a web-based application that helps users explore, analyze, clean, and understand CSV datasets. It combines automated data profiling, data quality assessment, customizable cleaning workflows, interactive visualizations, and AI-powered analytics in one platform.
+DataLens is a web-based platform that helps users upload, explore, clean, analyze, and understand CSV datasets. It combines automated data profiling, interactive data cleaning, visual analytics, and AI-powered insights in one application, with user authentication and persistent dataset storage.
 
 ## Features
 
-- **CSV Upload & Profiling:** Analyze dataset dimensions, column types, missing values, duplicates, and statistical summaries.
-- **Data Quality Assessment:** Identify missing values, duplicate records, outliers, and potential data inconsistencies.
-- **Interactive Data Cleaning:** Rename or remove columns, find and replace values, standardize text, convert data types, and filter rows using custom rules.
-- **Cleaning Preview & Undo:** Review cleaning operations before applying them and undo individual steps.
-- **Reusable Cleaning Recipes:** Save and reuse cleaning workflows across datasets.
-- **Python Code Generation:** Generate, view, copy, and download Python code corresponding to cleaning operations.
-- **Original & Cleaned Versions:** Preserve the original dataset while maintaining a separate cleaned version.
-- **CSV Export:** Download cleaned datasets.
-- **Excel Workbook Export:** Export cleaned data with cleaning logs, totals comparison, assumptions, and dataset information.
-- **PDF Analytics Reports:** Generate reports containing dataset summaries, quality comparisons, cleaning details, insights, and visualizations.
-- **Interactive Data Visualization:** Explore datasets through charts, KPIs, and analytical insights.
-- **AI-Powered Q&A:** Ask natural language questions about original and cleaned datasets using the Groq API.
+- **CSV Upload & Profiling:** Analyze dataset structure, data types, missing values, duplicates, and statistics.
+- **Data Quality Assessment:** Identify missing values, duplicates, outliers, and inconsistencies.
+- **Interactive Data Cleaning:** Rename, remove, replace, standardize, convert, and filter data.
+- **Cleaning Preview & Undo:** Preview changes and undo individual operations.
+- **Reusable Cleaning Recipes:** Save and reuse cleaning workflows.
+- **Python Code Generation:** Generate and download Python code for cleaning operations.
+- **Data Export:** Download cleaned datasets in CSV and Excel formats.
+- **PDF Analytics Reports:** Generate reports with quality metrics, insights, and visualizations.
+- **Interactive Dashboards:** Explore datasets through charts, KPIs, and analytical insights.
+- **AI-Powered Q&A:** Ask natural language questions about datasets using Groq API.
+- **User Authentication:** Sign up, log in, and manage user sessions.
+- **Dataset Persistence:** Store and access personal datasets across sessions.
+- **Saved Charts:** Save charts and column preferences to your account.
 
 ## Tech Stack
 
@@ -24,10 +25,12 @@ DataLens is a web-based application that helps users explore, analyze, clean, an
 |---|---|
 | Backend | Python, FastAPI, Pandas, NumPy |
 | Frontend | React, JavaScript, Vite, CSS |
+| Database | PostgreSQL, SQLAlchemy, Alembic |
+| Authentication | Argon2, Session-based Authentication |
 | AI Integration | Groq API |
 | Visualization | Recharts, Matplotlib |
 | Data Export | ReportLab, OpenPyXL |
-| Tools | Git, GitHub, VS Code, Swagger UI |
+| Tools | Docker, Git, GitHub, Swagger UI |
 
 ## Project Structure
 
@@ -35,28 +38,26 @@ DataLens is a web-based application that helps users explore, analyze, clean, an
 DataLens/
 ├── backend/
 │   ├── app/
+│   ├── alembic/
+│   ├── docker/
 │   ├── tests/
-│   ├── main.py
 │   ├── requirements.txt
-│   └── .env
-│
+│   └── .env.example
 ├── frontend/
 │   ├── src/
+│   │   ├── auth/
 │   │   ├── components/
-│   │   ├── pages/
-│   │   └── ...
+│   │   └── pages/
 │   └── package.json
-│
 └── README.md
 ```
 
 ## Getting Started
 
 ### Prerequisites
-
 - Python 3.10+
 - Node.js and npm
-- Git
+- Docker Desktop
 - Groq API key
 
 ### 1. Clone the Repository
@@ -73,44 +74,39 @@ cd backend
 python -m venv .venv
 ```
 
-Activate the virtual environment.
-
-**Windows (Git Bash):**
-
-```bash
-source .venv/Scripts/activate
-```
-
-**Windows (PowerShell):**
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
+Activate the environment and install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file inside the `backend/` directory:
+Create `.env` using `.env.example` and configure your Groq API key and database settings.
 
-```env
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=openai/gpt-oss-20b
-```
+### 3. Start PostgreSQL
 
-Start the backend:
+From the `backend` directory:
 
 ```bash
-python -m uvicorn main:app --reload
+docker compose up -d db
 ```
 
-Backend API: `http://127.0.0.1:8000`
+Run database migrations:
 
-API documentation: `http://127.0.0.1:8000/docs`
+```bash
+alembic upgrade head
+```
 
-### 3. Frontend Setup
+### 4. Start Backend
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Backend: `http://127.0.0.1:8000`
+
+API Documentation: `http://127.0.0.1:8000/docs`
+
+### 5. Start Frontend
 
 Open another terminal:
 
@@ -124,23 +120,15 @@ Open the local URL displayed in the terminal.
 
 ## Application Workflow
 
-1. Upload a CSV dataset.
-2. Explore dataset profiles and data quality metrics.
-3. Identify potential data issues.
-4. Create and preview custom cleaning operations.
-5. Apply cleaning operations and review the cleaning report.
-6. Reuse cleaning recipes or export the generated Python code.
-7. Download cleaned data as CSV or Excel.
-8. Explore interactive charts and analytical insights.
-9. Generate a PDF analytics report.
-10. Ask questions about the dataset using the AI assistant.
-
-## Future Improvements
-
-- User authentication and account management.
-- PostgreSQL integration for persistent dataset storage.
-- AWS deployment and cloud-based file storage.
-- Advanced RAG-based dataset analysis.
+1. Create an account or log in.
+2. Upload a CSV dataset.
+3. Explore data profiles and quality metrics.
+4. Preview and apply cleaning operations.
+5. Save and reuse cleaning recipes.
+6. Explore interactive dashboards and AI-generated insights.
+7. Ask questions about your dataset.
+8. Export cleaned data and analytics reports.
+9. Access saved datasets and charts across sessions.
 
 ---
 
